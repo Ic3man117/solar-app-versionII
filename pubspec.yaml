@@ -11,6 +11,7 @@ name: solar_app
       sdk: flutter
     cupertino_icons: ^1.0.6
     sqflite: ^2.3.0
+  path_provider: ^5.1.0
     path: ^1.8.3
     intl: ^0.18.1
     pdf: ^3.11.0
