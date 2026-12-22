@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:sqflite/sqflite.dart';
 import 'models/gadget.dart';
 import 'models/database_helper.dart';
 import 'services/solar_calculator.dart';
@@ -1491,7 +1489,7 @@ class _QuoteWizardPageState extends State<QuoteWizardPage> {
                           ),
                         ),
                         trailing: Row(
-                          mainSize: MainSize.min,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
                               icon: const Icon(Icons.edit, size: 20),
