@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'models/gadget.dart';
 import 'models/database_helper.dart';
@@ -749,7 +749,7 @@ class _QuoteWizardPageState extends State<QuoteWizardPage> {
                 DropdownButtonFormField<String>(
                   decoration:
                       const InputDecoration(labelText: 'Location (Zimbabwe)'),
-                  value: _state.location,
+                  initialValue: _state.location,
                   items: _kLocations
                       .map((l) => DropdownMenuItem(value: l, child: Text(l)))
                       .toList(),
@@ -758,7 +758,7 @@ class _QuoteWizardPageState extends State<QuoteWizardPage> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   decoration: const InputDecoration(labelText: 'System Preset'),
-                  value: _state.preset,
+                  initialValue: _state.preset,
                   items: const [
                     DropdownMenuItem(
                         value: 'home_3kva',
@@ -988,7 +988,7 @@ class _QuoteWizardPageState extends State<QuoteWizardPage> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         decoration: const InputDecoration(labelText: 'PF'),
-                        value: _calcPF,
+                        initialValue: _calcPF,
                         items: const [
                           DropdownMenuItem(value: '1.00', child: Text('1.00 Resistive')),
                           DropdownMenuItem(value: '0.90', child: Text('0.90 Standard AC')),
@@ -1202,61 +1202,58 @@ class _QuoteWizardPageState extends State<QuoteWizardPage> {
           const SizedBox(height: 14),
           // Battery choice
           _card(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('1. Battery Bank Choice',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                ListTile(
-                  leading: Radio<String>(
-                    value: 'lithium',
-                    groupValue: _state.batteryChoice,
-                    onChanged: (v) => setState(() => _state.batteryChoice = v!),
+            child: RadioGroup<String>(
+              groupValue: _state.batteryChoice,
+              onChanged: (value) =>
+                  setState(() => _state.batteryChoice = value!),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('1. Battery Bank Choice',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  ListTile(
+                    leading: const Radio<String>(value: 'lithium'),
+                    title: const Text('Lithium LiFePO4 (Recommended)'),
+                    subtitle:
+                        const Text('Higher DoD, long cycle life, fast recharge.'),
                   ),
-                  title: const Text('Lithium LiFePO4 (Recommended)'),
-                  subtitle: const Text('Higher DoD, long cycle life, fast recharge.'),
-                ),
-                ListTile(
-                  leading: Radio<String>(
-                    value: 'gel',
-                    groupValue: _state.batteryChoice,
-                    onChanged: (v) => setState(() => _state.batteryChoice = v!),
+                  ListTile(
+                    leading: const Radio<String>(value: 'gel'),
+                    title: const Text('Gel / Lead-Acid (Lower Upfront)'),
+                    subtitle: const Text('Lower initial cost, 50% safe DoD.'),
                   ),
-                  title: const Text('Gel / Lead-Acid (Lower Upfront)'),
-                  subtitle: const Text('Lower initial cost, 50% safe DoD.'),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 10),
           // Buffer
           _card(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('2. Backup Buffer Level',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                ListTile(
-                  leading: Radio<String>(
-                    value: 'standard',
-                    groupValue: _state.bufferChoice,
-                    onChanged: (v) => setState(() => _state.bufferChoice = v!),
+            child: RadioGroup<String>(
+              groupValue: _state.bufferChoice,
+              onChanged: (value) =>
+                  setState(() => _state.bufferChoice = value!),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('2. Backup Buffer Level',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  ListTile(
+                    leading: const Radio<String>(value: 'standard'),
+                    title: const Text('Standard Night Backup (1.0x)'),
+                    subtitle:
+                        const Text('Covers evening & night outage loads.'),
                   ),
-                  title: const Text('Standard Night Backup (1.0x)'),
-                  subtitle: const Text('Covers evening & night outage loads.'),
-                ),
-                ListTile(
-                  leading: Radio<String>(
-                    value: 'extended',
-                    groupValue: _state.bufferChoice,
-                    onChanged: (v) => setState(() => _state.bufferChoice = v!),
+                  ListTile(
+                    leading: const Radio<String>(value: 'extended'),
+                    title: const Text('Extra Cloudy / Long Outage (1.5x)'),
+                    subtitle:
+                        const Text('Adds 50% extra autonomy headroom.'),
                   ),
-                  title: const Text('Extra Cloudy / Long Outage (1.5x)'),
-                  subtitle: const Text('Adds 50% extra autonomy headroom.'),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 10),
@@ -1607,7 +1604,7 @@ class _QuoteWizardPageState extends State<QuoteWizardPage> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         decoration: const InputDecoration(labelText: 'Town / Area'),
-                        value: _state.clientLocation,
+                        initialValue: _state.clientLocation,
                         items: _kLocations
                             .map((l) => DropdownMenuItem(value: l, child: Text(l)))
                             .toList(),
