@@ -30,6 +30,16 @@ jobs:
       - name: Generate Android project
         run: flutter create --platforms=android .
 
+      - name: Apply app icon
+        run: |
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            icon_dir="android/app/src/main/res/mipmap-${density}"
+            rm "${icon_dir}/ic_launcher.png"
+            cp assets/solar_launcher.jpg "${icon_dir}/ic_launcher.jpg"
+          done
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+
       - name: Build debug APK
         run: flutter build apk --debug
 
