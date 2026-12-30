@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'models/gadget.dart';
 import 'models/database_helper.dart';
@@ -27,7 +27,7 @@ class SolarQuoteApp extends StatelessWidget {
           foregroundColor: Colors.white,
           elevation: 2,
         ),
-        cardTheme: CardTheme(
+        cardTheme: CardThemeData(
           elevation: 2,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -191,34 +191,6 @@ const List<String> _kLocations = [
   'Zvishavane', 'Victoria Falls', 'Kariba', 'Nyanga',
 ];
 
-const Map<double, double> _kDefaultInverterPrices = {
-  1.5: 290,
-  3.0: 420,
-  3.5: 480,
-  5.0: 620,
-  6.0: 760,
-  8.0: 990,
-  10.0: 1250,
-  12.0: 1550,
-};
-
-const double _kBatteryUnitPriceLithium = 1050;
-const double _kBatteryUnitPriceGel = 210;
-const double _kPanelUnitPrice = 115;
-const double _kBosBasePrice = 280;
-const double _kLaborPrice = 250;
-
-const List<double> _kStandardInverterSizes = [
-  300, 500, 1000, 1500, 2000, 3000, 4000, 5000, 8000, 10000,
-];
-
-double _roundUpInverter(double requiredW) {
-  for (final s in _kStandardInverterSizes) {
-    if (s >= requiredW) return s.toDouble();
-  }
-  return 10000.0;
-}
-
 // ============================================================================
 // CALCULATION LOGIC (ported from fresh app + SolarCalculator)
 // ============================================================================
@@ -360,36 +332,6 @@ List<BosItem> _buildCalculatedBosItems(
       category: 'earth',
     ),
   ];
-}
-
-/// Validate BOS safety (mirrors fresh app validateBosSafety).
-List<String> _validateBosSafety(SolarSystemDesign calc, List<BosItem> items) {
-  final issues = <String>[];
-  for (final item in items) {
-    final r = item.ratingVal;
-    final minR = item.minRating;
-    if (item.category == 'dcbreaker' && r < calc.chargeControllerAmps) {
-      issues.add(
-        '${item.name} is set to ${r.toStringAsFixed(0)}A DC, below the calculated PV array current of '
-        '${calc.chargeControllerAmps.toStringAsFixed(1)}A DC. Risk of nuisance tripping or overheating.',
-      );
-    } else if (item.category == 'batbreaker' && minR > 0 && r < minR) {
-      issues.add(
-        '${item.name} is set to ${r.toStringAsFixed(0)}A DC, below the safe minimum (${minR.toStringAsFixed(0)}A DC) '
-        'for a ${calc.inverterSizeW.toStringAsFixed(0)}W inverter.',
-      );
-    } else if (item.category == 'acbreaker' && minR > 0 && r < minR) {
-      issues.add(
-        '${item.name} is set to ${r.toStringAsFixed(0)}A AC, below SAZ ZWS 767 / BS 7671 protection requirement '
-        '(${minR.toStringAsFixed(0)}A AC) for ${calc.inverterSizeW.toStringAsFixed(0)}W.',
-      );
-    } else if (minR > 0 && r < minR) {
-      issues.add(
-        '${item.name} (${r.toStringAsFixed(0)} ${item.ratingUnit}) is below safe minimum (${minR.toStringAsFixed(0)} ${item.ratingUnit}).',
-      );
-    }
-  }
-  return issues;
 }
 
 // ============================================================================
@@ -620,11 +562,6 @@ class _QuoteWizardPageState extends State<QuoteWizardPage> {
     }
   }
 
-  void _deleteArchiveEntry(int idx) {
-    setState(() => _archive.removeAt(idx));
-    _show('Archived quote deleted.', Colors.orange);
-  }
-
   // ----------------------------------------------------------------
   // Build quote text (WhatsApp / copy)
   // ----------------------------------------------------------------
@@ -794,7 +731,7 @@ class _QuoteWizardPageState extends State<QuoteWizardPage> {
           const Text('Client, Site & System Preset',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          const Text('Select a Zimbabwe location, choose a baseline preset, '
+          Text('Select a Zimbabwe location, choose a baseline preset, '
               'and set solar/autonomy targets.',
               style: TextStyle(color: Colors.grey.shade600)),
           const SizedBox(height: 16),
@@ -812,7 +749,7 @@ class _QuoteWizardPageState extends State<QuoteWizardPage> {
                 DropdownButtonFormField<String>(
                   decoration:
                       const InputDecoration(labelText: 'Location (Zimbabwe)'),
-                  value: _state.location,
+                  initialValue: _state.location,
                   items: _kLocations
                       .map((l) => DropdownMenuItem(value: l, child: Text(l)))
                       .toList(),
@@ -821,7 +758,7 @@ class _QuoteWizardPageState extends State<QuoteWizardPage> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   decoration: const InputDecoration(labelText: 'System Preset'),
-                  value: _state.preset,
+                  initialValue: _state.preset,
                   items: const [
                     DropdownMenuItem(
                         value: 'home_3kva',
@@ -835,8 +772,10 @@ class _QuoteWizardPageState extends State<QuoteWizardPage> {
                     DropdownMenuItem(value: 'custom', child: Text('Custom Build')),
                   ],
                   onChanged: (v) {
-                    if (v != null && v != 'custom') _applyPreset(v);
-                    _state.preset = v;
+                    if (v != null) {
+                      if (v != 'custom') _applyPreset(v);
+                      _state.preset = v;
+                    }
                   },
                 ),
                 const SizedBox(height: 12),
@@ -923,7 +862,7 @@ class _QuoteWizardPageState extends State<QuoteWizardPage> {
           const Text('Appliance Load Schedule',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          const Text('Add or adjust daily loads to compute connected wattage, '
+          Text('Add or adjust daily loads to compute connected wattage, '
               'daily kWh, and inverter capacity.',
               style: TextStyle(color: Colors.grey.shade600)),
           const SizedBox(height: 12),
@@ -1049,7 +988,7 @@ class _QuoteWizardPageState extends State<QuoteWizardPage> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         decoration: const InputDecoration(labelText: 'PF'),
-                        value: _calcPF,
+                        initialValue: _calcPF,
                         items: const [
                           DropdownMenuItem(value: '1.00', child: Text('1.00 Resistive')),
                           DropdownMenuItem(value: '0.90', child: Text('0.90 Standard AC')),
@@ -1245,7 +1184,7 @@ class _QuoteWizardPageState extends State<QuoteWizardPage> {
           const Text('Your Recommended Solar Setup',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          const Text('Battery, PV & inverter sized from your appliance load.',
+          Text('Battery, PV & inverter sized from your appliance load.',
               style: TextStyle(color: Colors.grey.shade600)),
           const SizedBox(height: 12),
           // Live summary strip
@@ -1263,61 +1202,58 @@ class _QuoteWizardPageState extends State<QuoteWizardPage> {
           const SizedBox(height: 14),
           // Battery choice
           _card(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('1. Battery Bank Choice',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                ListTile(
-                  leading: Radio<String>(
-                    value: 'lithium',
-                    groupValue: _state.batteryChoice,
-                    onChanged: (v) => setState(() => _state.batteryChoice = v!),
+            child: RadioGroup<String>(
+              groupValue: _state.batteryChoice,
+              onChanged: (value) =>
+                  setState(() => _state.batteryChoice = value!),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('1. Battery Bank Choice',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  ListTile(
+                    leading: const Radio<String>(value: 'lithium'),
+                    title: const Text('Lithium LiFePO4 (Recommended)'),
+                    subtitle:
+                        const Text('Higher DoD, long cycle life, fast recharge.'),
                   ),
-                  title: const Text('Lithium LiFePO4 (Recommended)'),
-                  subtitle: const Text('Higher DoD, long cycle life, fast recharge.'),
-                ),
-                ListTile(
-                  leading: Radio<String>(
-                    value: 'gel',
-                    groupValue: _state.batteryChoice,
-                    onChanged: (v) => setState(() => _state.batteryChoice = v!),
+                  ListTile(
+                    leading: const Radio<String>(value: 'gel'),
+                    title: const Text('Gel / Lead-Acid (Lower Upfront)'),
+                    subtitle: const Text('Lower initial cost, 50% safe DoD.'),
                   ),
-                  title: const Text('Gel / Lead-Acid (Lower Upfront)'),
-                  subtitle: const Text('Lower initial cost, 50% safe DoD.'),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 10),
           // Buffer
           _card(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('2. Backup Buffer Level',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                ListTile(
-                  leading: Radio<String>(
-                    value: 'standard',
-                    groupValue: _state.bufferChoice,
-                    onChanged: (v) => setState(() => _state.bufferChoice = v!),
+            child: RadioGroup<String>(
+              groupValue: _state.bufferChoice,
+              onChanged: (value) =>
+                  setState(() => _state.bufferChoice = value!),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('2. Backup Buffer Level',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  ListTile(
+                    leading: const Radio<String>(value: 'standard'),
+                    title: const Text('Standard Night Backup (1.0x)'),
+                    subtitle:
+                        const Text('Covers evening & night outage loads.'),
                   ),
-                  title: const Text('Standard Night Backup (1.0x)'),
-                  subtitle: const Text('Covers evening & night outage loads.'),
-                ),
-                ListTile(
-                  leading: Radio<String>(
-                    value: 'extended',
-                    groupValue: _state.bufferChoice,
-                    onChanged: (v) => setState(() => _state.bufferChoice = v!),
+                  ListTile(
+                    leading: const Radio<String>(value: 'extended'),
+                    title: const Text('Extra Cloudy / Long Outage (1.5x)'),
+                    subtitle:
+                        const Text('Adds 50% extra autonomy headroom.'),
                   ),
-                  title: const Text('Extra Cloudy / Long Outage (1.5x)'),
-                  subtitle: const Text('Adds 50% extra autonomy headroom.'),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 10),
@@ -1462,7 +1398,7 @@ class _QuoteWizardPageState extends State<QuoteWizardPage> {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  const Text('Tap any rating to edit. Red = below safe minimum.',
+                  Text('Tap any rating to edit. Red = below safe minimum.',
                       style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
                   const SizedBox(height: 8),
                   ...List.generate(_state.bosItems.length, (i) {
@@ -1651,7 +1587,7 @@ class _QuoteWizardPageState extends State<QuoteWizardPage> {
           const Text('Client Quotation Ready',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          const Text('Prices in USD. Save, print, or share the quote offline.',
+          Text('Prices in USD. Save, print, or share the quote offline.',
               style: TextStyle(color: Colors.grey.shade600)),
           const SizedBox(height: 12),
           // Client info
@@ -1668,7 +1604,7 @@ class _QuoteWizardPageState extends State<QuoteWizardPage> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         decoration: const InputDecoration(labelText: 'Town / Area'),
-                        value: _state.clientLocation,
+                        initialValue: _state.clientLocation,
                         items: _kLocations
                             .map((l) => DropdownMenuItem(value: l, child: Text(l)))
                             .toList(),
@@ -1700,8 +1636,8 @@ class _QuoteWizardPageState extends State<QuoteWizardPage> {
                   columns: const [
                     DataColumn(label: Text('Item')),
                     DataColumn(label: Text('Qty'), numeric: true),
-                    DataColumn(label: Text('Unit ($)'), numeric: true),
-                    DataColumn(label: Text('Total ($)'), numeric: true),
+                    DataColumn(label: Text('Unit (\$)'), numeric: true),
+                    DataColumn(label: Text('Total (\$)'), numeric: true),
                   ],
                   rows: [
                     _quoteRow('Inverter (${d.inverterSizeW.toStringAsFixed(0)} W)', '1',
@@ -1885,7 +1821,7 @@ class _QuoteWizardPageState extends State<QuoteWizardPage> {
                   decoration: const InputDecoration(labelText: 'Compliance / Technical Note'),
                 ),
                 const SizedBox(height: 12),
-                const Text('Inverter Prices (USD $)',
+                const Text('Inverter Prices (USD \$)',
                     style: TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 6),
                 Wrap(
