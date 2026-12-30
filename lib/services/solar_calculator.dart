@@ -143,7 +143,7 @@
       );
     }
 
-    SolarSystemDesign _emptyDesign() {
+    static SolarSystemDesign _emptyDesign() {
       return SolarSystemDesign(
         totalDailyWh: 0,
         totalAppliancePowerW: 0,

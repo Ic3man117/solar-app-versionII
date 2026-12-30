@@ -50,6 +50,6 @@
     /// Format for display in lists
     String get displaySummary {
       final f = NumberFormat('#.##');
-      return '$name • ${f(power)}W • ${f(hoursPerDay)}h/day • ${f(dailyWh)} Wh/day';
+      return '$name • ${f.format(power)}W • ${f.format(hoursPerDay)}h/day • ${f.format(dailyWh)} Wh/day';
     }
   }
